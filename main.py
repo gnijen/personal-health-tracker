@@ -1,13 +1,14 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from auth import signup, login, create_token, verify_token
-from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, save_lab_record
+from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet
 from med_refill import MedRefill
 from datetime import date
 from lab_record import LabRecord
 from fastapi.middleware.cors import CORSMiddleware
 from demo import reset_demo_account, DEMO_EMAIL
+from pet import Pet
 
 app = FastAPI()
 app.add_middleware(
@@ -46,6 +47,13 @@ class LabRequest(BaseModel):
     reference_low: float
     reference_high: float
     doctor_notes: str
+
+class PetRequest(BaseModel):
+    name: str = Field(min_length=1)
+    species: str = Field(min_length=1)
+    breed: str | None = None
+    birth_date: date | None = None
+    weight_kg: float | None = None
 
 bearer = HTTPBearer()
 
@@ -118,4 +126,29 @@ def get_medication_alerts(user_id: int = Depends(get_current_user)):
     meds = get_medications_for_user(user_id)
     today = date.today()
     return [med.to_dict() for med in meds if med.alert_date() <= today]
+
+@app.post("/pets")
+def add_pet(data: PetRequest, user_id: int = Depends(get_current_user)):
+    pet = Pet(None, user_id, data.name, data.species, data.breed, data.birth_date, data.weight_kg)
+    pet.pet_id = save_pet(pet)
+    return pet.to_dict()
+
+@app.get("/pets")
+def my_pets(user_id: int = Depends(get_current_user)):
+    pets = get_pets_for_user(user_id)
+    return [pet.to_dict() for pet in pets]
+
+@app.get("/pets/{pet_id}")
+def one_pet(pet_id: int, user_id: int = Depends(get_current_user)):
+    pet = get_pet(pet_id, user_id)
+    if pet is None:
+        raise HTTPException(status_code=404, detail="Pet not found")
+    return pet.to_dict()
+
+@app.delete("/pets/{pet_id}")
+def remove_pet(pet_id: int, user_id: int = Depends(get_current_user)):
+    deleted = delete_pet(pet_id, user_id)
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Pet not found")
+    return {"message": "Pet deleted", "pet_id": pet_id}
     

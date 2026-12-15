@@ -3,6 +3,7 @@ import psycopg
 from dotenv import load_dotenv
 from med_refill import MedRefill
 from lab_record import LabRecord
+from pet import Pet
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -47,6 +48,19 @@ def create_tables():
             FOREIGN KEY (user_id) REFERENCES users(user_id)
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS pets (
+            pet_id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            species TEXT NOT NULL,
+            breed TEXT,
+            birth_date TEXT,
+            weight_kg DOUBLE PRECISION,
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -133,3 +147,51 @@ def delete_all_data_for_user(user_id):
     cursor.execute("DELETE FROM labs WHERE user_id = %s", (user_id,))
     conn.commit()
     conn.close()
+
+def save_pet(pet):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""INSERT INTO pets (user_id, name, species, breed, birth_date, weight_kg) VALUES (%s, %s, %s, %s, %s, %s) RETURNING pet_id""", (pet.user_id, pet.name, pet.species, pet.breed, pet.birth_date.isoformat() if pet.birth_date else None, pet.weight_kg ),
+                   )
+    new_id = cursor.fetchone()[0]
+    conn.commit()
+    conn.close
+    return new_id
+
+def get_pets_for_user(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT pet_id, user_id, name, species, breed, birth_date, weight_kg
+           FROM pets WHERE user_id = %s ORDER BY pet_id""",
+        (user_id,),
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return [Pet.from_row(row) for row in rows]
+
+
+def get_pet(pet_id, user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT pet_id, user_id, name, species, breed, birth_date, weight_kg
+           FROM pets WHERE pet_id = %s AND user_id = %s""",
+        (pet_id, user_id),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return Pet.from_row(row) if row else None
+
+
+def delete_pet(pet_id, user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM pets WHERE pet_id = %s AND user_id = %s",
+        (pet_id, user_id),
+    )
+    deleted = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return deleted
