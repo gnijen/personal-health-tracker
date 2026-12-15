@@ -40,7 +40,7 @@ a { color: var(--accent); font-weight: 700; }
 form { display: flex; flex-direction: column; gap: 6px; }
 label { font-size: 16px; font-weight: 700; margin-top: 12px; }
 
-input {
+input, select{
   height: 52px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
@@ -50,7 +50,7 @@ input {
   font-family: inherit;
   color: var(--text);
 }
-input:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+input:focus select:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
 
 button {
   min-height: 52px;

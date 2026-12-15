@@ -29,6 +29,7 @@ export default function Layout() {
                     <NavLink to="/home" className={tabClass}>Home</NavLink>
                     <NavLink to="/medicines" className={tabClass}>Medicines</NavLink>
                     <NavLink to="/labs" className={tabClass}>Lab results</NavLink>
+                    <NavLink to="/pets" className={tabClass}>Your pets</NavLink>
                 </nav>
                 <button className="secondary" onClick={handleSignOut}>Sign out</button>
             </header>
