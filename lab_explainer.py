@@ -32,18 +32,28 @@ def classify(value, low, high):
     return "normal"
 
 
+def fmt(number):
+    return f"{number:g}"   # 118.0 → "118", 6.8 → "6.8", 0.4 → "0.4"
+
+
+STATUS_PHRASES = {
+    "low": "below the reference range (low)",
+    "normal": "within the reference range (normal)",
+    "high": "above the reference range (high)",
+}
+
+
 def build_prompt(test_name, value, low, high, status, info):
     return (
         f"Test: {test_name}\n"
-        f"Result: {value}\n"
-        f"Reference range from the patient's lab report: {low} to {high}\n"
-        f"Status (already decided): {status}\n"
+        f"Result: {fmt(value)}\n"
+        f"Reference range from the patient's lab report: {fmt(low)} to {fmt(high)}\n"
+        f"This result is {STATUS_PHRASES[status]}. This has already been decided; do not change it.\n"
         f"What this test measures: {info['measures']}\n"
         f"What a low result can mean: {info['low']}\n"
         f"What a high result can mean: {info['high']}\n"
         "Explain what this test measures and what this result means compared to the range."
     )
-
 
 def call_llm(prompt):
     """The ONLY function that talks to the AI provider. Swap providers here."""
