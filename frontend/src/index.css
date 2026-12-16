@@ -262,3 +262,14 @@ a.stat:hover { outline: 2px solid var(--accent-soft); }
 .demo-button:hover { background: var(--accent-soft); }
 button:disabled { opacity: 0.6; cursor: wait; }
 .waking { text-align: center; margin-top: 12px; }
+
+
+.explain-button { margin-top: 12px; width: 100%; }
+.explanation {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    white-space: pre-line;
+}
+.explanation .disclaimer { font-size: 14px; margin-top: 8px; }

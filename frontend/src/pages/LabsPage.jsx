@@ -12,6 +12,7 @@ function markerPosition(lab) {
 export default function LabsPage() {
     const [labs, setLabs] = useState([]);
     const [error, setError] = useState("");
+    const [explanations, setExplanations] = useState({}); // NEW: one entry per lab_id
 
     useEffect(() => {
         const loadLabs = async () => {
@@ -25,6 +26,17 @@ export default function LabsPage() {
         loadLabs();
     }, []);
 
+    // NEW: runs when someone clicks "Explain" on one card
+    const handleExplain = async (labId) => {
+        setExplanations((prev) => ({ ...prev, [labId]: { loading: true } }));
+        try {
+            const data = await apiRequest(`/labs/${labId}/explain`, { method: "POST" });
+            setExplanations((prev) => ({ ...prev, [labId]: { data } }));
+        } catch (err) {
+            setExplanations((prev) => ({ ...prev, [labId]: { error: err.message } }));
+        }
+    };
+
     return (
         <div>
             <div className="page-header">
@@ -34,29 +46,54 @@ export default function LabsPage() {
             {error && <p className="error">{error}</p>}
             {labs.length === 0 && !error && <p className="muted">No lab results yet.</p>}
             <div className="grid">
-                {labs.map((lab) => (
-                    <div className="card" key={lab.lab_id}>
-                        <h2>{lab.test_name}</h2>
-                        <p className="muted">Tested {lab.test_date}</p>
-                        <p>Result: {lab.value}</p>
-                        <p>Usual range: {lab.reference_low} to {lab.reference_high}</p>
-                        <div
-                            className="range"
-                            role="img"
-                            aria-label={`Your result ${lab.value}, usual range ${lab.reference_low} to ${lab.reference_high}`}
-                        >
-                            <div className="range-band" />
+                {labs.map((lab) => {
+                    const exp = explanations[lab.lab_id]; // NEW: this card's entry (or undefined)
+                    return (
+                        <div className="card" key={lab.lab_id}>
+                            <h2>{lab.test_name}</h2>
+                            <p className="muted">Tested {lab.test_date}</p>
+                            <p>Result: {lab.value}</p>
+                            <p>Usual range: {lab.reference_low} to {lab.reference_high}</p>
                             <div
-                                className={lab.in_range ? "range-marker" : "range-marker warn"}
-                                style={{ left: `${markerPosition(lab)}%` }}
-                            />
+                                className="range"
+                                role="img"
+                                aria-label={`Your result ${lab.value}, usual range ${lab.reference_low} to ${lab.reference_high}`}
+                            >
+                                <div className="range-band" />
+                                <div
+                                    className={lab.in_range ? "range-marker" : "range-marker warn"}
+                                    style={{ left: `${markerPosition(lab)}%` }}
+                                />
+                            </div>
+                            <span className={lab.in_range ? "badge ok" : "badge warn"}>
+                                {lab.in_range ? "In range" : "A little outside the usual range"}
+                            </span>
+                            {lab.doctor_notes && <p>Note from your doctor: {lab.doctor_notes}</p>}
+
+                            {/* NEW: the button, until an explanation has arrived */}
+                            {!exp?.data && (
+                                <button
+                                    className="button-ghost explain-button"
+                                    onClick={() => handleExplain(lab.lab_id)}
+                                    disabled={exp?.loading}
+                                >
+                                    {exp?.loading ? "Explaining…" : "Explain this result"}
+                                </button>
+                            )}
+
+                            {/* NEW: an error, if the request failed */}
+                            {exp?.error && <p className="error">{exp.error}</p>}
+
+                            {/* NEW: the explanation and disclaimer */}
+                            {exp?.data && (
+                                <div className="explanation">
+                                    <p>{exp.data.explanation}</p>
+                                    <p className="muted disclaimer">{exp.data.disclaimer}</p>
+                                </div>
+                            )}
                         </div>
-                        <span className={lab.in_range ? "badge ok" : "badge warn"}>
-                            {lab.in_range ? "In range" : "A little outside the usual range"}
-                        </span>
-                        {lab.doctor_notes && <p>Note from your doctor: {lab.doctor_notes}</p>}
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
