@@ -2,13 +2,15 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from auth import signup, login, create_token, verify_token
-from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet
+from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet
 from med_refill import MedRefill
 from datetime import date
 from lab_record import LabRecord
 from fastapi.middleware.cors import CORSMiddleware
 from demo import reset_demo_account, DEMO_EMAIL
 from pet import Pet
+from lab_explainer import explain_lab
+
 
 app = FastAPI()
 app.add_middleware(
@@ -151,4 +153,10 @@ def remove_pet(pet_id: int, user_id: int = Depends(get_current_user)):
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Pet not found")
     return {"message": "Pet deleted", "pet_id": pet_id}
-    
+
+@app.post("/labs/{lab_id}/explain")
+def explain_lab_route(lab_id: int, user_id: int = Depends(get_current_user)):
+    lab = get_lab_for_user(lab_id, user_id)
+    if lab is None:
+        raise HTTPException(status_code=404, detail="Lab result not found")
+    return explain_lab(lab)
