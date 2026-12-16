@@ -123,10 +123,23 @@ def save_lab_record(record):
 def get_labs_for_user(user_id):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM labs WHERE user_id = %s", (user_id,))  
+    cursor.execute("SELECT lab_id, user_id, test_name, value, test_date, reference_low, reference_high, doctor_notes FROM labs WHERE user_id = %s", (user_id,))  
     rows = cursor.fetchall()
     conn.close()
     return [LabRecord.from_row(row) for row in rows]
+
+def get_lab_for_user(lab_id, user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT lab_id, user_id, test_name, value, test_date,
+                  reference_low, reference_high, doctor_notes
+           FROM labs WHERE lab_id = %s AND user_id = %s""",
+        (lab_id, user_id),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return LabRecord.from_row(row) if row else None
 
 def delete_medication(medication_id, user_id):
     conn = get_connection()
