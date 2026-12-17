@@ -158,6 +158,7 @@ def delete_all_data_for_user(user_id):
     cursor = conn.cursor()
     cursor.execute("DELETE FROM medications WHERE user_id = %s", (user_id,))
     cursor.execute("DELETE FROM labs WHERE user_id = %s", (user_id,))
+    cursor.execute("DELETE FROM pets WHERE user_id = %s", (user_id,))
     conn.commit()
     conn.close()
 
@@ -168,7 +169,7 @@ def save_pet(pet):
                    )
     new_id = cursor.fetchone()[0]
     conn.commit()
-    conn.close
+    conn.close()
     return new_id
 
 def get_pets_for_user(user_id):
