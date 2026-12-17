@@ -273,3 +273,23 @@ button:disabled { opacity: 0.6; cursor: wait; }
     white-space: pre-line;
 }
 .explanation .disclaimer { font-size: 14px; margin-top: 8px; }
+
+.card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.card-actions .explain-button {
+    flex: 1;
+    margin-top: 0;
+}
+
+.card-actions .remove-button {
+    color: #9b3b3b;
+}
+
+.card-actions .remove-button:hover {
+    border-color: #9b3b3b;
+    background: #fbeaea;
+}

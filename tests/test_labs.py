@@ -28,3 +28,31 @@ def test_list_labs(auth_headers):
 
     assert current_labs.status_code == 200
     assert len(current_labs.json()) == 1
+
+def test_delete_lab(auth_headers):
+    post_response = client.post("/labs", json=LAB, headers=auth_headers)
+    assert post_response.status_code == 200
+    lab_id = post_response.json()["lab_id"]
+
+    delete_response = client.delete(f"/labs/{lab_id}", headers=auth_headers)
+    assert delete_response.status_code == 200
+
+    response = client.get("/labs", headers=auth_headers)
+    ids = [lab["lab_id"] for lab in response.json()]
+    assert lab_id not in ids
+
+
+def test_other_user_cannot_delete_lab(auth_headers, other_user_headers):
+    post_response = client.post("/labs", json=LAB, headers=auth_headers)
+    assert post_response.status_code == 200
+    lab_id = post_response.json()["lab_id"]
+
+    delete_response = client.delete(f"/labs/{lab_id}", headers=other_user_headers)
+    assert delete_response.status_code == 404
+    assert delete_response.json()["detail"] == "Lab result not found"
+
+    response = client.get("/labs", headers=auth_headers)
+    ids = [lab["lab_id"] for lab in response.json()]
+    assert lab_id in ids
+    
+    
