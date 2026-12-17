@@ -4,7 +4,8 @@ from auth import signup
 from user import User
 from med_refill import MedRefill
 from lab_record import LabRecord
-from storage import get_user_by_email, delete_all_data_for_user, save_medication, save_lab_record
+from storage import get_user_by_email, delete_all_data_for_user, save_medication, save_lab_record, save_pet
+from pet import Pet
 
 DEMO_EMAIL = "demo@example.com"
 
@@ -65,5 +66,11 @@ def reset_demo_account():
     ]
     for lab in labs:
         save_lab_record(lab)
+    pets = [
+        Pet(None, user.user_id, "Bruno", "Dog", "Golden Retriever", date(2021, 4, 12), 30.5),
+        Pet(None, user.user_id, "Mochi", "Cat", "Domestic Shorthair", date(2023, 8, 3), 4.2),
+    ]
+    for pet in pets:
+        save_pet(pet)
 
     return user
