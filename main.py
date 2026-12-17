@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from auth import signup, login, create_token, verify_token
-from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet
+from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet, delete_lab
 from med_refill import MedRefill
 from datetime import date
 from lab_record import LabRecord
@@ -160,3 +160,10 @@ def explain_lab_route(lab_id: int, user_id: int = Depends(get_current_user)):
     if lab is None:
         raise HTTPException(status_code=404, detail="Lab result not found")
     return explain_lab(lab)
+
+@app.delete("/labs/{lab_id}")
+def remove_lab(lab_id: int, user_id: int = Depends(get_current_user)):
+    deleted = delete_lab(lab_id, user_id)
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Lab result not found")
+    return {"message": "lab deleted", "lab_id":lab_id }

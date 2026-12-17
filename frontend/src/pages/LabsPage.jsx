@@ -12,7 +12,7 @@ function markerPosition(lab) {
 export default function LabsPage() {
     const [labs, setLabs] = useState([]);
     const [error, setError] = useState("");
-    const [explanations, setExplanations] = useState({}); // NEW: one entry per lab_id
+    const [explanations, setExplanations] = useState({}); // one entry per lab_id
 
     useEffect(() => {
         const loadLabs = async () => {
@@ -26,7 +26,7 @@ export default function LabsPage() {
         loadLabs();
     }, []);
 
-    // NEW: runs when someone clicks "Explain" on one card
+    // Runs when someone clicks "Explain" on one card
     const handleExplain = async (labId) => {
         setExplanations((prev) => ({ ...prev, [labId]: { loading: true } }));
         try {
@@ -34,6 +34,17 @@ export default function LabsPage() {
             setExplanations((prev) => ({ ...prev, [labId]: { data } }));
         } catch (err) {
             setExplanations((prev) => ({ ...prev, [labId]: { error: err.message } }));
+        }
+    };
+
+    // Runs when someone clicks "Remove" on one card
+    const handleRemove = async (labId) => {
+        if (!window.confirm("Remove this lab result?")) return;
+        try {
+            await apiRequest(`/labs/${labId}`, { method: "DELETE" });
+            setLabs((prev) => prev.filter((lab) => lab.lab_id !== labId));
+        } catch (err) {
+            setError(`Could not remove this result: ${err.message}`);
         }
     };
 
@@ -47,7 +58,7 @@ export default function LabsPage() {
             {labs.length === 0 && !error && <p className="muted">No lab results yet.</p>}
             <div className="grid">
                 {labs.map((lab) => {
-                    const exp = explanations[lab.lab_id]; // NEW: this card's entry (or undefined)
+                    const exp = explanations[lab.lab_id]; // this card's entry (or undefined)
                     return (
                         <div className="card" key={lab.lab_id}>
                             <h2>{lab.test_name}</h2>
@@ -70,27 +81,32 @@ export default function LabsPage() {
                             </span>
                             {lab.doctor_notes && <p>Note from your doctor: {lab.doctor_notes}</p>}
 
-                            {/* NEW: the button, until an explanation has arrived */}
-                            {!exp?.data && (
-                                <button
-                                    className="button-ghost explain-button"
-                                    onClick={() => handleExplain(lab.lab_id)}
-                                    disabled={exp?.loading}
-                                >
-                                    {exp?.loading ? "Explaining…" : "Explain this result"}
-                                </button>
-                            )}
-
-                            {/* NEW: an error, if the request failed */}
                             {exp?.error && <p className="error">{exp.error}</p>}
 
-                            {/* NEW: the explanation and disclaimer */}
                             {exp?.data && (
                                 <div className="explanation">
                                     <p>{exp.data.explanation}</p>
                                     <p className="muted disclaimer">{exp.data.disclaimer}</p>
                                 </div>
                             )}
+
+                            <div className="card-actions">
+                                {!exp?.data && (
+                                    <button
+                                        className="button-ghost explain-button"
+                                        onClick={() => handleExplain(lab.lab_id)}
+                                        disabled={exp?.loading}
+                                    >
+                                        {exp?.loading ? "Explaining…" : "Explain this result"}
+                                    </button>
+                                )}
+                                <button
+                                    className="button-ghost remove-button"
+                                    onClick={() => handleRemove(lab.lab_id)}
+                                >
+                                    Remove
+                                </button>
+                            </div>
                         </div>
                     );
                 })}

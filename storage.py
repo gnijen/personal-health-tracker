@@ -201,9 +201,18 @@ def delete_pet(pet_id, user_id):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "DELETE FROM pets WHERE pet_id = %s AND user_id = %s",
+        """DELETE FROM pets WHERE pet_id = %s AND user_id = %s""",
         (pet_id, user_id),
     )
+    deleted = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return deleted
+
+def delete_lab(lab_id, user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM labs WHERE lab_id = %s AND user_id = %s", (lab_id, user_id))
     deleted = cursor.rowcount
     conn.commit()
     conn.close()
