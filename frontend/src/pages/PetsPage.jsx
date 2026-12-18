@@ -28,7 +28,7 @@ export default function PetsPage() {
         }
         try {
             await apiRequest(`/pets/${id}`, { method: "DELETE" });
-            setPets(pets.filter((p) => p.pet_id !== id));
+            setPets((prev) => prev.filter((p) => p.pet_id !== id));
         } catch (err) {
             setError(err.message);
         }
@@ -52,10 +52,12 @@ export default function PetsPage() {
                         <p className="muted">{p.species}{p.breed ? ` · ${p.breed}` : ""}</p>
                         {p.birth_date && <p>Age: {ageInYears(p.birth_date)} years</p>}
                         {p.weight_kg && <p>Weight: {p.weight_kg} kg</p>}
-                        <Link to={`/pets/${p.pet_id}`} className="button-ghost">View health</Link>
-                        <button className="secondary" onClick={() => handleDelete(p.pet_id, p.name)}>
-                            Remove
-                        </button>
+                        <div className="card-actions">
+                            <Link to={`/pets/${p.pet_id}`} className="button-ghost view-button">View health</Link>
+                            <button className="secondary" onClick={() => handleDelete(p.pet_id, p.name)}>
+                                Remove
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>
