@@ -24,8 +24,9 @@ class MedRefill:
             if self.pet_id is not None:
                 return f"Please book a vet appointment for a new {self.medication_name} prescription. It's running low."
             return f"Please book your doctor's appointment for prescription/medication refill. Your {self.medication_name} is running low."
-        else:
-            return f"Please contact your pharmacy for your {self.medication_name} refill. Your medication is running low."
+        if self.pet_id is not None:
+            return f"Please contact your pharmacy to refill {self.medication_name}. It's running low."
+        return f"Please contact your pharmacy for your {self.medication_name} refill. Your medication is running low."
 
 
     @staticmethod

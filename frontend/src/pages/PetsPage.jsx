@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api";
-
-function ageInYears(birthDate) {
-    if (!birthDate) return null;
-    const born = new Date(birthDate + "T00:00:00");
-    return Math.floor((new Date() - born) / (365.25 * 86400000));
-}
+import { ageInYears } from "../petAge";
 
 export default function PetsPage() {
     const [pets, setPets] = useState([]);
@@ -53,10 +48,11 @@ export default function PetsPage() {
             <div className="grid">
                 {pets.map((p) => (
                     <div className="card" key={p.pet_id}>
-                        <h2>{p.name}</h2>
+                        <h2><Link to={`/pets/${p.pet_id}`}>{p.name}</Link></h2>
                         <p className="muted">{p.species}{p.breed ? ` · ${p.breed}` : ""}</p>
                         {p.birth_date && <p>Age: {ageInYears(p.birth_date)} years</p>}
                         {p.weight_kg && <p>Weight: {p.weight_kg} kg</p>}
+                        <Link to={`/pets/${p.pet_id}`} className="button-ghost">View health</Link>
                         <button className="secondary" onClick={() => handleDelete(p.pet_id, p.name)}>
                             Remove
                         </button>

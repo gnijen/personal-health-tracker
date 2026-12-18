@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiRequest } from "../api";
 
 export default function AddMedicinePage() {
     const navigate = useNavigate();
+    const { petId } = useParams();
+    const saveUrl = petId ? `/pets/${petId}/medications` : "/medications";
+    const backUrl = petId ? `/pets/${petId}` : "/medicines";
     const [error, setError] = useState("");
     const [form, setForm] = useState({
         medication_name: "",
@@ -22,7 +25,7 @@ export default function AddMedicinePage() {
         e.preventDefault();
         setError("");
         try {
-            await apiRequest("/medications", {
+            await apiRequest(saveUrl, {
                 method: "POST",
                 body: JSON.stringify({
                     ...form,
@@ -30,7 +33,7 @@ export default function AddMedicinePage() {
                     refills_remaining: Number(form.refills_remaining),
                 }),
             });
-            navigate("/medicines");
+            navigate(backUrl);
         } catch (err) {
             setError(err.message);
         }
@@ -39,8 +42,8 @@ export default function AddMedicinePage() {
     return (
         <form onSubmit={handleSubmit}>
 
-            <h1>Add a medicine</h1>
-            <p className="muted">You'll find most of this on the pharmacy label.</p>
+            <h1>{petId ? "Add a medicine for your pet" : "Add a medicine"}</h1>
+            <p className="muted">You'll find most of this on the {petId ? "vet or pharmacy" : "pharmacy"} label.</p>
 
             <label htmlFor="medication_name">Medicine name</label>
             <input id="medication_name" name="medication_name" value={form.medication_name} onChange={handleChange} required />
@@ -62,7 +65,7 @@ export default function AddMedicinePage() {
 
             {error && <p className="error">{error}</p>}
             <div className="form-actions">
-                <Link to="/medicines" className="button-ghost">Cancel</Link>
+                <Link to={backUrl} className="button-ghost">Cancel</Link>
                 <button type="submit">Save medicine</button>
             </div>
         </form>
