@@ -13,6 +13,8 @@ if not DATABASE_URL:
 def get_connection():
     return psycopg.connect(DATABASE_URL)
 
+MED_COLUMNS = "medication_id, user_id, medication_name, dosage, instructions, last_refill_date, days_per_supply, refills_remaining, pet_id"
+
 def create_tables():
     conn = get_connection()
     cursor = conn.cursor()
@@ -60,7 +62,11 @@ def create_tables():
             FOREIGN KEY (user_id) REFERENCES users(user_id)
         )
     """)
-
+    cursor.execute("""
+        ALTER TABLE medications
+        ADD COLUMN IF NOT EXISTS pet_id INTEGER
+        REFERENCES pets(pet_id) ON DELETE CASCADE
+    """)
     conn.commit()
     conn.close()
 
@@ -88,10 +94,10 @@ def save_medication(med):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO medications (user_id, medication_name, dosage, instructions, last_refill_date, days_per_supply, refills_remaining) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING medication_id",  
+        "INSERT INTO medications (user_id, medication_name, dosage, instructions, last_refill_date, days_per_supply, refills_remaining, pet_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING medication_id",  
         (med.user_id, med.medication_name, med.dosage, med.instructions,
-         med.last_refill_date.isoformat(), med.days_per_supply, med.refills_remaining)
+         med.last_refill_date.isoformat(), med.days_per_supply, med.refills_remaining, med.pet_id)
     )
     new_id = cursor.fetchone()[0]  
     conn.commit()
@@ -101,7 +107,15 @@ def save_medication(med):
 def get_medications_for_user(user_id):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM medications WHERE user_id = %s", (user_id,))  
+    cursor.execute(f"SELECT {MED_COLUMNS} FROM medications WHERE user_id = %s AND pet_id IS NULL", (user_id,))  
+    rows = cursor.fetchall()
+    conn.close()
+    return [MedRefill.from_row(row) for row in rows]
+
+def get_medications_for_pet(pet_id, user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(f"SELECT {MED_COLUMNS} FROM medications WHERE pet_id = %s AND user_id = %s",(pet_id, user_id),)
     rows = cursor.fetchall()
     conn.close()
     return [MedRefill.from_row(row) for row in rows]

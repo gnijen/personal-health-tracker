@@ -66,11 +66,22 @@ def reset_demo_account():
     ]
     for lab in labs:
         save_lab_record(lab)
-    pets = [
-        Pet(None, user.user_id, "Bruno", "Dog", "Golden Retriever", date(2021, 4, 12), 30.5),
-        Pet(None, user.user_id, "Mochi", "Cat", "Domestic Shorthair", date(2023, 8, 3), 4.2),
+    
+    bruno_id = save_pet(Pet(None, user.user_id, "Bruno", "Dog", "Golden Retriever", date(2021, 4, 12), 30.5))
+    mochi_id = save_pet(Pet(None, user.user_id, "Mochi", "Cat", "Domestic Shorthair", date(2023, 8, 3), 4.2))
+
+    pet_medicines = [
+        # Bruno: 8 days left, 1 refill -> pharmacy refill alert
+        MedRefill(None, user.user_id, "Apoquel", "16mg", "Once daily with food",
+                  today - timedelta(days=22), 30, 1, pet_id=bruno_id),
+        # Bruno: 3-month pack of monthly chews, 70 days left -> no alert
+        MedRefill(None, user.user_id, "Simparica Trio", "1 chewable", "Once a month",
+                  today - timedelta(days=20), 90, 2, pet_id=bruno_id),
+        # Mochi: 10 days left, no refills -> "book a vet appointment" alert
+        MedRefill(None, user.user_id, "Revolution Plus", "1 tube", "Apply to skin once a month",
+                  today - timedelta(days=80), 90, 0, pet_id=mochi_id),
     ]
-    for pet in pets:
-        save_pet(pet)
+    for med in pet_medicines:
+        save_medication(med)
 
     return user

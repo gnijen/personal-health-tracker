@@ -10,6 +10,7 @@ import SignUpPage from "./pages/SignUpPage";
 import Layout from "./Layout";
 import PetsPage from "./pages/PetsPage";
 import AddPetPage from "./pages/AddPetPage";
+import PetDetailPage from "./pages/PetDetailPage";
 
 function App() {
   return (
@@ -25,6 +26,8 @@ function App() {
           <Route path="/labs/new" element={<AddLabPage />} />
           <Route path="/pets" element={<PetsPage />} />
           <Route path="/pets/new" element={<AddPetPage />} />
+          <Route path="/pets/:petId" element={<PetDetailPage />} />
+          <Route path="/pets/:petId/medicines/new" element={<AddMedicinePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

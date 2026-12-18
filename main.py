@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from auth import signup, login, create_token, verify_token
-from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet, delete_lab
+from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet, delete_lab, get_medications_for_pet
 from med_refill import MedRefill
 from datetime import date
 from lab_record import LabRecord
@@ -167,3 +167,21 @@ def remove_lab(lab_id: int, user_id: int = Depends(get_current_user)):
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Lab result not found")
     return {"message": "lab deleted", "lab_id":lab_id }
+
+@app.get("/pets/{pet_id}/medications")
+def list_pet_medications(pet_id: int, user_id: int = Depends(get_current_user)):
+    if get_pet(pet_id, user_id) is None:
+        raise HTTPException(status_code=404, detail="Pet not found")
+    meds = get_medications_for_pet(pet_id, user_id)
+    return [med.to_dict() for med in meds]
+
+
+@app.post("/pets/{pet_id}/medications")
+def add_pet_medication(pet_id: int, data: MedicationRequest, user_id: int = Depends(get_current_user)):
+    if get_pet(pet_id, user_id) is None:
+        raise HTTPException(status_code=404, detail="Pet not found")
+    med = MedRefill(None, user_id, data.medication_name, data.dosage, data.instructions,
+                    data.last_refill_date, data.days_per_supply, data.refills_remaining,
+                    pet_id=pet_id)
+    med.medication_id = save_medication(med)
+    return med.to_dict()
