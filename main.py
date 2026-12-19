@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from auth import signup, login, create_token, verify_token
-from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet, delete_lab, get_medications_for_pet
+from storage import create_tables, get_medications_for_user, save_medication, delete_medication, get_labs_for_user, get_lab_for_user, save_lab_record, save_pet, get_pets_for_user, get_pet, delete_pet, delete_lab, get_medications_for_pet, check_database
 from med_refill import MedRefill
 from datetime import date
 from lab_record import LabRecord
@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from demo import reset_demo_account, DEMO_EMAIL
 from pet import Pet
 from lab_explainer import explain_lab
+from fastapi.responses import JSONResponse
 
 
 app = FastAPI()
@@ -185,3 +186,14 @@ def add_pet_medication(pet_id: int, data: MedicationRequest, user_id: int = Depe
                     pet_id=pet_id)
     med.medication_id = save_medication(med)
     return med.to_dict()
+
+@app.get("/health")
+def health():
+    try:
+        check_database()
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "database": "unreachable"},
+        )
+    return {"status": "ok", "database": "ok"}

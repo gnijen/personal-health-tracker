@@ -232,3 +232,13 @@ def delete_lab(lab_id, user_id):
     conn.commit()
     conn.close()
     return deleted
+
+def check_database():
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+        return True
+    finally:
+        conn.close()
