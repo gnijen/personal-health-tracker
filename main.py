@@ -11,7 +11,16 @@ from demo import reset_demo_account, DEMO_EMAIL
 from pet import Pet
 from lab_explainer import explain_lab
 from fastapi.responses import JSONResponse
+import logging
+import time
+from fastapi import Request
 
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+logger = logging.getLogger("health_tracker")
 
 app = FastAPI()
 app.add_middleware(
@@ -23,6 +32,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration_ms = (time.perf_counter() - start) * 1000
+        logger.exception("request method=%s path=%s status=500 duration_ms=%.1f",
+                         request.method, request.url.path, duration_ms)
+        raise
+    duration_ms = (time.perf_counter() - start) * 1000
+    logger.info("request method=%s path=%s status=%s duration_ms=%.1f",
+                request.method, request.url.path, response.status_code, duration_ms)
+    return response
 
 create_tables()
 
